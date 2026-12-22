@@ -34,6 +34,16 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build
         run: cargo build --locked
+      - name: Check the example configuration
+        # --check makes no RPC request, and exits 0 even when the configuration is invalid.
+        run: |
+          mkdir "$RUNNER_TEMP/example"
+          cp -R config.generated/example/config "$RUNNER_TEMP/example/"
+          cd "$RUNNER_TEMP/example"
+          "$GITHUB_WORKSPACE/target/debug/openzeppelin-monitor" --check | tee check.log
+          grep -q 'Configuration validation completed successfully!' check.log
+        env:
+          ETH_RPC_URL: https://rpc.invalid
       - name: Test
         # Some tests set environment variables, so they run one at a time.
         run: cargo test --locked

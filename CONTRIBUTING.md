@@ -12,7 +12,7 @@ For the `dalmatian` command or the agent skills, go to [dalmatian-skills](https:
 
 ## If you change the code for your own use
 
-The [README](README.md#build-and-run) shows how to build and run the engine. CI runs these checks:
+The [README](README.md#build-and-run) shows how to build and run the engine. CI runs these checks, and `--check` on the example configuration:
 
 ```sh
 cargo build --locked

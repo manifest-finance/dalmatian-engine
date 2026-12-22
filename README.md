@@ -2,7 +2,7 @@
 
 The engine behind [Dalmatian](https://usedalmatian.com). It watches blockchains block by block, checks each transaction, function call and event against rules you write, and runs a trigger (Slack, Discord, Telegram, email, a webhook or a script) when one matches. It supports EVM networks, Stellar and Solana, and Midnight in part.
 
-It is a modified version of [OpenZeppelin Monitor](https://github.com/OpenZeppelin/openzeppelin-monitor) v1.7.0, maintained by Manifest Finance. Most of the code is the work of OpenZeppelin and its contributors. OpenZeppelin does not publish, endorse or support this version.
+It is a modified version of [OpenZeppelin Monitor](https://github.com/OpenZeppelin/openzeppelin-monitor) v1.7.0, published and maintained by Villcaso Corporation, the company behind Dalmatian. Most of the code is the work of OpenZeppelin and its contributors. OpenZeppelin does not publish, endorse or support this version.
 
 [![CI](https://github.com/manifest-finance/dalmatian-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/manifest-finance/dalmatian-engine/actions/workflows/ci.yml)
 
@@ -17,6 +17,8 @@ Dalmatian changes its rules often and has to know whether each one is running. S
 | [dalmatian](https://github.com/manifest-finance/dalmatian)                   | Dalmatian's API, a separate program           | PolyForm Shield 1.0.0 |
 | [dalmatian-skills](https://github.com/manifest-finance/dalmatian-skills)     | The `dalmatian` command and the agent skills  | PolyForm Shield 1.0.0 |
 | [openzeppelin-monitor](https://github.com/OpenZeppelin/openzeppelin-monitor) | The original software this engine is based on | AGPL-3.0              |
+
+In the hosted service, users write monitors in a `dalmatian.yaml` file. The API compiles them into the version directories and the `CURRENT` file that this engine reads (see [Rule reload](#rule-reload)).
 
 You do not need this repository to use the hosted service. Start at [usedalmatian.com](https://usedalmatian.com) instead.
 
@@ -47,9 +49,11 @@ The engine reads `./config` and `./.env` from the directory it runs in.
 cp -R config.generated/example/config/. config/
 cp .env.example .env              # then set ETH_RPC_URL in .env
 cargo build --locked
-./target/debug/openzeppelin-monitor --check   # validates the configuration and exits
+./target/debug/openzeppelin-monitor --check   # checks the configuration and exits
 ./target/debug/openzeppelin-monitor
 ```
+
+`--check` logs `Configuration validation completed successfully!` when the configuration is valid. Read the log rather than the exit status, which is 0 either way.
 
 The binary keeps upstream's name, and `--help` lists its options. To run the tests:
 
@@ -149,7 +153,7 @@ The engine also writes the file right after a rule version loads or fails. Each 
 
 ## Upstream's documentation
 
-The [`docs/`](docs/) directory is OpenZeppelin's documentation, not ours. Its versioned directories stop at 1.3.x, its contribution pages describe upstream's process, and it does not cover the differences above. [CHANGELOG.upstream.md](CHANGELOG.upstream.md) is upstream's release history.
+The [`docs/`](docs/) directory is OpenZeppelin's documentation, not ours. Its versioned directories stop at 1.3.x, its contribution pages describe upstream's process, and it does not cover the differences above. [CHANGELOG.upstream.md](CHANGELOG.upstream.md) is upstream's release history. `setup_and_run.sh` is upstream's setup script, and it uses upstream's sample configurations.
 
 ## Which version the hosted service runs
 

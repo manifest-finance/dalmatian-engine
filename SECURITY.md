@@ -9,6 +9,8 @@ OpenZeppelin Monitor (see [NOTICE](NOTICE)).
 - For a vulnerability that is also in the unmodified OpenZeppelin Monitor, follow the
   [upstream security policy](https://github.com/OpenZeppelin/openzeppelin-monitor/security/policy).
 
+Only the latest commit on `main` is supported.
+
 Do not open a public issue for a suspected vulnerability.
 
 This software is provided under the GNU AGPL 3.0 License, which disclaims all warranties and limits
