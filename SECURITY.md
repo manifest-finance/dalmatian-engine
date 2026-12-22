@@ -1,9 +1,11 @@
 # Security Policy
 
-This repository is a modified copy of OpenZeppelin Monitor (see [NOTICE](NOTICE)).
+This repository is the engine behind [Dalmatian](https://usedalmatian.com), a modified copy of
+OpenZeppelin Monitor (see [NOTICE](NOTICE)).
 
 - For a vulnerability in the changes listed in [MODIFICATIONS.md](MODIFICATIONS.md), use
-  "Report a vulnerability" on this repository's **Security** tab.
+  "Report a vulnerability" on this repository's **Security** tab, or email
+  [security@usedalmatian.com](mailto:security@usedalmatian.com).
 - For a vulnerability that is also in the unmodified OpenZeppelin Monitor, follow the
   [upstream security policy](https://github.com/OpenZeppelin/openzeppelin-monitor/security/policy).
 

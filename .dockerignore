@@ -3,3 +3,8 @@
 
 # build output
 target/
+
+# local settings and runtime files
+.env
+data/
+logs/

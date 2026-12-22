@@ -1,10 +1,12 @@
 ---
+# Runs the example configuration unless MONITOR_CONFIG_DIR names another directory. The example
+# needs ETH_RPC_URL: copy .env.example to .env and set it there.
 # Ports `8081` for metrics server.
 
 services:
   monitor:
     # Always built from this source; upstream's published image does not have the changes.
-    image: monitor-modified:local
+    image: dalmatian-engine:local
     pull_policy: build
     build:
       context: .
@@ -32,7 +34,7 @@ services:
     security_opt:
       - no-new-privileges
     volumes:
-      - ./config:/app/config/:ro
+      - ${MONITOR_CONFIG_DIR:-./config.generated/example/config}:/app/config/:ro
       - ./data:/app/data
       - ${LOG_DATA_DIR:-./logs}:/app/logs
     networks:

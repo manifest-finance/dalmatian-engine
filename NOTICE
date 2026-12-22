@@ -1,5 +1,5 @@
-OpenZeppelin Monitor, modified version
-======================================
+Dalmatian Engine, a modified version of OpenZeppelin Monitor
+============================================================
 
 This is a MODIFIED version of OpenZeppelin Monitor. It is not the original
 software and is not published, endorsed or supported by OpenZeppelin.
@@ -13,9 +13,11 @@ software and is not published, endorsed or supported by OpenZeppelin.
   Modified by:    Manifest Finance
                   Modifications Copyright (C) 2026 Manifest Finance
   Modified:       2026-06-11 to 2026-12-08; this copy was prepared
-                  on 2026-12-21
-  This version:   0.11.0, source commit
+                  on 2026-12-21, and its documentation and container
+                  setup were changed on 2026-12-22
+  This version:   0.11.0, commit
                   e494ccf2aa929958052658e343c953d255558528
+                  in Dalmatian's private deployment repository
   Reported as:    1.7.0+manifest.0.11.0 (upstream version, then ours)
 
 MODIFICATIONS.md describes the changes and lists every modified and added file

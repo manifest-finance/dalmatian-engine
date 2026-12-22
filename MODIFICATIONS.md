@@ -2,9 +2,11 @@
 
 This is a modified version of [OpenZeppelin Monitor](https://github.com/OpenZeppelin/openzeppelin-monitor),
 based on v1.7.0 (commit `4565bb18198d76d651870bc701369b5f53198411`). Manifest Finance modified it from
-2026-06-11 to 2026-12-08 and prepared this copy on 2026-12-21. This file and
+2026-06-11 to 2026-12-08, prepared this copy on 2026-12-21, and changed its documentation and container
+setup on 2026-12-22. This file and
 [NOTICE](NOTICE) are the notices of modification that section 5(a) of the GNU AGPL, version 3, requires.
-The modified engine is version 0.11.0, source commit `e494ccf2aa929958052658e343c953d255558528`. The binary reports itself as
+The modified engine is version 0.11.0, commit `e494ccf2aa929958052658e343c953d255558528` in Dalmatian's
+private deployment repository. The binary reports itself as
 `1.7.0+manifest.0.11.0`: the upstream version it is based on, then the version of the modifications.
 
 ## What changed in the engine
@@ -34,41 +36,47 @@ The modified engine is version 0.11.0, source commit `e494ccf2aa929958052658e343
 
 ## What this copy leaves out
 
-This copy is exported from a private repository. The operator's own monitor definitions and their
+This copy is exported from Dalmatian's private deployment repository. The operator's own monitor definitions and their
 generator, the deployment infrastructure and the CI pipelines are not included; the engine does not
 need them to build or run. In the included files, comments and settings that referred to those parts
 were reworded or removed, one address in a unit test was replaced, the default `MONITOR_ENV`
 became `example`, the version in `Cargo.toml` and `Cargo.lock` was marked as modified, the images
 create `/app/data`, and `docker-compose.yaml` builds this source instead of using upstream's image.
 Apart from that version, the engine's code is the code the operator runs. Upstream's GitHub workflows
-and issue templates are not included either.
+and issue templates are not included either; this repository has its own CI workflow.
+
+The README, the contributing guide, the code of conduct's contact address and the Docker guide were
+replaced or changed to describe this version. `docker-compose.yaml` runs the example configuration by
+default. Upstream's list of users (`INTHEWILD.md`) and website settings (`netlify.toml`) were removed.
 
 ## Modified, added and removed files
 
 Compared with v1.7.0. The date is the file's last change in the source repository, or, where
-marked "this copy", the day this copy was prepared.
+marked "this copy", the day it was changed in this copy only.
 
 | File                                                                | Change   | Date                   |
 | ------------------------------------------------------------------- | -------- | ---------------------- |
-| `.dockerignore`                                                     | modified | 2026-12-21 (this copy) |
-| `.env.example`                                                      | modified | 2026-12-21 (this copy) |
+| `.dockerignore`                                                     | modified | 2026-12-22 (this copy) |
+| `.env.example`                                                      | modified | 2026-12-22 (this copy) |
 | `.gitattributes`                                                    | added    | 2026-12-21 (this copy) |
+| `.github/workflows/ci.yml`                                          | added    | 2026-12-22 (this copy) |
 | `.typos.toml`                                                       | modified | 2026-10-20             |
 | `CHANGELOG.upstream.md`                                             | added    | 2026-12-03             |
-| `CONTRIBUTING.md`                                                   | modified | 2026-12-21 (this copy) |
+| `CODE_OF_CONDUCT.md`                                                | modified | 2026-12-22 (this copy) |
+| `CONTRIBUTING.md`                                                   | modified | 2026-12-22 (this copy) |
 | `Cargo.lock`                                                        | modified | 2026-12-21 (this copy) |
 | `Cargo.toml`                                                        | modified | 2026-12-21 (this copy) |
-| `DOCKER_README.md`                                                  | modified | 2026-12-21 (this copy) |
+| `DOCKER_README.md`                                                  | modified | 2026-12-22 (this copy) |
 | `Dockerfile.development`                                            | modified | 2026-12-21 (this copy) |
 | `Dockerfile.production`                                             | modified | 2026-12-21 (this copy) |
-| `MODIFICATIONS.md`                                                  | added    | 2026-12-21 (this copy) |
-| `NOTICE`                                                            | added    | 2026-12-21 (this copy) |
-| `README.md`                                                         | modified | 2026-12-21 (this copy) |
-| `SECURITY.md`                                                       | modified | 2026-12-21 (this copy) |
+| `MODIFICATIONS.md`                                                  | added    | 2026-12-22 (this copy) |
+| `NOTICE`                                                            | added    | 2026-12-22 (this copy) |
+| `README.md`                                                         | modified | 2026-12-22 (this copy) |
+| `SECURITY.md`                                                       | modified | 2026-12-22 (this copy) |
 | `config.generated/example/config/monitors/large_usdc_transfer.json` | added    | 2026-12-21 (this copy) |
 | `config.generated/example/config/networks/ethereum_mainnet.json`    | added    | 2026-12-21 (this copy) |
 | `config.generated/example/config/triggers/.gitkeep`                 | added    | 2026-12-21 (this copy) |
-| `docker-compose.yaml`                                               | modified | 2026-12-21 (this copy) |
+| `docker-compose.yaml`                                               | modified | 2026-12-22 (this copy) |
 | `docs/index.mdx`                                                    | modified | 2026-12-08             |
 | `docs/rpc.mdx`                                                      | modified | 2026-10-20             |
 | `osv-scanner.toml`                                                  | modified | 2026-12-21 (this copy) |
@@ -129,3 +137,5 @@ marked "this copy", the day this copy was prepared.
 | `.github/workflows/update-lock.yaml`                                | removed  |                        |
 | `CHANGELOG.md`                                                      | removed  |                        |
 | `CODEOWNERS`                                                        | removed  |                        |
+| `INTHEWILD.md`                                                      | removed  |                        |
+| `netlify.toml`                                                      | removed  |                        |
