@@ -1,0 +1,92 @@
+# Reviewed suppressions for `osv-scanner scan source --lockfile Cargo.lock`.
+#
+# Policy, so a reader can tell a decision from a snooze:
+#
+#   * An advisory with NO fixed version (the unmaintained-crate class) carries no
+#     `ignoreUntil`. There is nothing to upgrade to, so an expiry would only
+#     produce a recurring failure with no action attached. Each reason states the
+#     condition that would change the decision instead.
+#   * An advisory that DOES have a fixed version carries an `ignoreUntil`. The
+#     suppression means "not yet", so it expires and the finding comes back.
+#
+# Adding an entry without reading the advisory and establishing the dependency
+# path defeats the point of the file. Every reason below names why the advisory
+# is not reachable, or what has to move upstream before it can be.
+#
+# Suppressing an advisory is the last resort, not the first move. Check whether
+# the dependency that drags it in is used at all: this file lost four entries on
+# 2026-08-06 when `stellar-rpc-client` turned out to be declared and never
+# referenced, which took rustls 0.21 and its advisories out with it.
+#
+# Reviewed 2026-08-06.
+
+# ---------------------------------------------------------------------------
+# Unmaintained-crate advisories. No vulnerability, no fixed version.
+# Each is a transitive dependency; removing it is an upstream decision.
+# ---------------------------------------------------------------------------
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2021-0141"
+reason = "dotenv is unmaintained. Advisory reports maintenance status, not a vulnerability, and no fixed version exists. This repo's own Rust code uses dotenvy; the dotenv entry arrives transitively."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0370"
+reason = "proc-macro-error is unmaintained. No vulnerability and no fixed version. Compile-time proc-macro dependency, so nothing from it is linked into the monitor binary. See RUSTSEC-2026-0173 for the same situation in its successor fork."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0384"
+reason = "instant is unmaintained. No vulnerability and no fixed version. The maintained replacement is web-time; adopting it is an upstream change in the crates that pull instant."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0388"
+reason = "derivative is unmaintained. No vulnerability and no fixed version. Derive-macro dependency, evaluated at compile time only."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0436"
+reason = "paste is unmaintained. No vulnerability and no fixed version. Macro-only crate used at compile time."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2025-0119"
+reason = "number_prefix is unmaintained. No vulnerability and no fixed version. Byte-size formatting helper reached through progress-bar tooling."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2025-0161"
+reason = "libsecp256k1 is unmaintained (maintainers recommend k256). No vulnerability and no fixed version. Reached only through polkadot-sdk sp-core and sp-io at tag polkadot-stable2506, pulled in by subxt and the midnight-* git dependencies. Migrating to k256 is a polkadot-sdk change."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2022-0061"
+reason = "parity-wasm was deprecated by its author in favour of wasm-tools. No vulnerability and no fixed version. Reached only through polkadot-sdk sp-version, which sp-api depends on."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0173"
+reason = "proc-macro-error2 is unmaintained. No vulnerability and no fixed version. It is a proc-macro dependency of alloy-sol-macro and subxt-macro, so it runs during compilation and is not linked into the monitor binary."
+
+# ---------------------------------------------------------------------------
+# Real vulnerabilities that are either unreachable in this build or blocked
+# behind a major upstream version move. Each expires so it comes back for review.
+# ---------------------------------------------------------------------------
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0002"
+ignoreUntil = 2026-11-06
+reason = "lru 0.12.5: Stacked Borrows soundness violation in IterMut, fixed in 0.16.3. Not built. The only crate requiring 0.12.5 is smoldot-light 0.17.2, subxt's optional light-client, which is not in the resolved dependency graph: `cargo tree -i lru@0.12.5 --target all --all-features` returns nothing and no smoldot artifact is produced. Everything actually compiled uses lru 0.16.3. This is a lock-file-only entry that clears when subxt drops the stale requirement."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0194"
+ignoreUntil = 2026-11-06
+reason = "quick-xml 0.37.5: quadratic-time duplicate-attribute check in Attributes iteration, a DoS against untrusted XML, fixed in 0.41.0. Reached only through lcov2cobertura -> cargo-llvm-cov, a dev-dependency that renders coverage reports and never enters the shipped binary. lcov2cobertura 1.0.6 additionally calls BytesStart::attributes() nowhere in its source, so the affected iterator is never constructed."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0195"
+ignoreUntil = 2026-11-06
+reason = "quick-xml 0.37.5: unbounded namespace-declaration allocation in NsReader, a memory-exhaustion DoS against untrusted XML, fixed in 0.41.0. Same dev-only dependency path as RUSTSEC-2026-0194 (lcov2cobertura -> cargo-llvm-cov). lcov2cobertura 1.0.6 never names NsReader; its only reader is a plain quick_xml::reader::Reader in cobertura_split.rs, reading a Cobertura file produced by this repo's own coverage run."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0235"
+ignoreUntil = 2026-11-06
+reason = "rkyv 0.7.46: shared-pointer validation ignores pointer metadata, so a crafted archive can produce an out-of-bounds read through the safe rkyv::access API. Fixed in 0.8.17. Not built: rkyv is an optional feature of rust_decimal 1.40.0 that this repo does not enable, and no rkyv artifact appears in the build output. Clearing it requires rust_decimal to move to rkyv 0.8."
+
+[[IgnoredVulns]]
+id = "GHSA-x57h-xx53-v53w"
+ignoreUntil = 2026-11-06
+reason = "stellar-xdr 23.0.0: StringM::from_str accepts input longer than the type's declared maximum instead of returning Error::LengthExceedsMax. In this repo StringM appears only inside #[cfg(test)] modules; production code decodes wire XDR through ReadXdr/WriteXdr, which validates length. Fixed in 25.0.1, but stellar-xdr is a direct dependency pinned to 23.0.0 to match soroban-spec 23.5.1, which requires the 23.x line, so the fix means moving both to protocol 25 together. That is its own change, not part of a dependency-audit pass."

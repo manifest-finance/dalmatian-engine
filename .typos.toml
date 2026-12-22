@@ -1,0 +1,2 @@
+[files]
+extend-exclude = ["CHANGELOG.upstream.md", "docs/changelog.mdx", "docs/*/changelog.mdx"]
