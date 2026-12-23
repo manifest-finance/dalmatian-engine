@@ -3,7 +3,7 @@
 This is a modified version of [OpenZeppelin Monitor](https://github.com/OpenZeppelin/openzeppelin-monitor),
 based on v1.7.0 (commit `4565bb18198d76d651870bc701369b5f53198411`). Villcaso Corporation modified it for
 [Dalmatian](https://usedalmatian.com) from 2026-06-11 to 2026-12-22 and prepared this copy on
-2026-12-22. This file and
+2026-12-23. This file and
 [NOTICE](NOTICE) are the notices of modification that section 5(a) of the GNU AGPL, version 3, requires.
 The modified engine is version 0.11.4, commit `1923604b3d461798b2bad35a867f225e9922011a` in Dalmatian's
 private deployment repository. The binary reports itself as
@@ -43,7 +43,8 @@ were reworded or removed, one address in a unit test was replaced, the default `
 became `example`, the version in `Cargo.toml` and `Cargo.lock` was marked as modified, the images
 create `/app/data`, and `docker-compose.yaml` builds this source instead of using upstream's image.
 Apart from that version, the engine's code is the code the operator runs. Upstream's GitHub workflows
-and issue templates are not included either; this repository has its own CI workflow.
+and issue templates are not included either; this repository has its own workflows and
+pull request template.
 
 The README, the contributing guide, the code of conduct's contact address and the Docker guide were
 replaced or changed to describe this version. `docker-compose.yaml` runs the example configuration by
@@ -52,40 +53,46 @@ default. Upstream's list of users (`INTHEWILD.md`) and website settings (`netlif
 ## Modified, added and removed files
 
 Compared with v1.7.0. The date is the file's last change in the source repository, or, where
-marked "this copy", the day this copy was prepared.
+marked "this copy", the day it was prepared for this copy.
 
 | File                                                                | Change   | Date                   |
 | ------------------------------------------------------------------- | -------- | ---------------------- |
-| `.dockerignore`                                                     | modified | 2026-12-22 (this copy) |
-| `.env.example`                                                      | modified | 2026-12-22 (this copy) |
-| `.gitattributes`                                                    | added    | 2026-12-22 (this copy) |
-| `.github/workflows/ci.yml`                                          | added    | 2026-12-22 (this copy) |
+| `.dockerignore`                                                     | modified | 2026-12-23 (this copy) |
+| `.env.example`                                                      | modified | 2026-12-23 (this copy) |
+| `.gitattributes`                                                    | added    | 2026-12-23 (this copy) |
+| `.github/pr-check/check.py`                                         | added    | 2026-12-23 (this copy) |
+| `.github/pr-check/test.py`                                          | added    | 2026-12-23 (this copy) |
+| `.github/pull_request_template.md`                                  | modified | 2026-12-23 (this copy) |
+| `.github/workflows/ci.yml`                                          | added    | 2026-12-23 (this copy) |
+| `.github/workflows/pr-check.yml`                                    | added    | 2026-12-23 (this copy) |
 | `.typos.toml`                                                       | modified | 2026-10-20             |
+| `AGENTS.md`                                                         | added    | 2026-12-23 (this copy) |
 | `CHANGELOG.upstream.md`                                             | added    | 2026-12-03             |
-| `CODE_OF_CONDUCT.md`                                                | modified | 2026-12-22 (this copy) |
-| `CONTRIBUTING.md`                                                   | modified | 2026-12-22 (this copy) |
-| `Cargo.lock`                                                        | modified | 2026-12-22 (this copy) |
-| `Cargo.toml`                                                        | modified | 2026-12-22 (this copy) |
-| `DOCKER_README.md`                                                  | modified | 2026-12-22 (this copy) |
-| `Dockerfile.development`                                            | modified | 2026-12-22 (this copy) |
-| `Dockerfile.production`                                             | modified | 2026-12-22 (this copy) |
-| `MODIFICATIONS.md`                                                  | added    | 2026-12-22 (this copy) |
-| `NOTICE`                                                            | added    | 2026-12-22 (this copy) |
-| `README.md`                                                         | modified | 2026-12-22 (this copy) |
-| `SECURITY.md`                                                       | modified | 2026-12-22 (this copy) |
-| `config.generated/example/config/monitors/large_usdc_transfer.json` | added    | 2026-12-22 (this copy) |
-| `config.generated/example/config/networks/ethereum_mainnet.json`    | added    | 2026-12-22 (this copy) |
-| `config.generated/example/config/triggers/.gitkeep`                 | added    | 2026-12-22 (this copy) |
-| `docker-compose.yaml`                                               | modified | 2026-12-22 (this copy) |
+| `CLAUDE.md`                                                         | added    | 2026-12-23 (this copy) |
+| `CODE_OF_CONDUCT.md`                                                | modified | 2026-12-23 (this copy) |
+| `CONTRIBUTING.md`                                                   | modified | 2026-12-23 (this copy) |
+| `Cargo.lock`                                                        | modified | 2026-12-23 (this copy) |
+| `Cargo.toml`                                                        | modified | 2026-12-23 (this copy) |
+| `DOCKER_README.md`                                                  | modified | 2026-12-23 (this copy) |
+| `Dockerfile.development`                                            | modified | 2026-12-23 (this copy) |
+| `Dockerfile.production`                                             | modified | 2026-12-23 (this copy) |
+| `MODIFICATIONS.md`                                                  | added    | 2026-12-23 (this copy) |
+| `NOTICE`                                                            | added    | 2026-12-23 (this copy) |
+| `README.md`                                                         | modified | 2026-12-23 (this copy) |
+| `SECURITY.md`                                                       | modified | 2026-12-23 (this copy) |
+| `config.generated/example/config/monitors/large_usdc_transfer.json` | added    | 2026-12-23 (this copy) |
+| `config.generated/example/config/networks/ethereum_mainnet.json`    | added    | 2026-12-23 (this copy) |
+| `config.generated/example/config/triggers/.gitkeep`                 | added    | 2026-12-23 (this copy) |
+| `docker-compose.yaml`                                               | modified | 2026-12-23 (this copy) |
 | `docs/index.mdx`                                                    | modified | 2026-12-08             |
 | `docs/rpc.mdx`                                                      | modified | 2026-10-20             |
 | `fuzz/Cargo.lock`                                                   | modified | 2026-12-22             |
-| `osv-scanner.toml`                                                  | modified | 2026-12-22 (this copy) |
-| `scripts/healthcheck.py`                                            | added    | 2026-12-22 (this copy) |
-| `src/bootstrap/mod.rs`                                              | modified | 2026-12-22 (this copy) |
+| `osv-scanner.toml`                                                  | modified | 2026-12-23 (this copy) |
+| `scripts/healthcheck.py`                                            | added    | 2026-12-23 (this copy) |
+| `src/bootstrap/mod.rs`                                              | modified | 2026-12-23 (this copy) |
 | `src/bootstrap/reload.rs`                                           | added    | 2026-12-03             |
-| `src/bootstrap/status.rs`                                           | added    | 2026-12-22 (this copy) |
-| `src/main.rs`                                                       | modified | 2026-12-22 (this copy) |
+| `src/bootstrap/status.rs`                                           | added    | 2026-12-23 (this copy) |
+| `src/main.rs`                                                       | modified | 2026-12-23 (this copy) |
 | `src/models/blockchain/mod.rs`                                      | modified | 2026-12-08             |
 | `src/models/config/trigger_config.rs`                               | modified | 2026-12-03             |
 | `src/models/core/network.rs`                                        | modified | 2026-12-08             |
@@ -98,13 +105,13 @@ marked "this copy", the day this copy was prepared.
 | `src/services/filter/expression/mod.rs`                             | modified | 2026-12-03             |
 | `src/services/filter/filters/evm/filter.rs`                         | modified | 2026-12-08             |
 | `src/services/filter/mod.rs`                                        | modified | 2026-12-03             |
-| `src/utils/logging/json.rs`                                         | added    | 2026-12-22 (this copy) |
+| `src/utils/logging/json.rs`                                         | added    | 2026-12-23 (this copy) |
 | `src/utils/logging/mod.rs`                                          | modified | 2026-10-20             |
-| `src/utils/logging/redact.rs`                                       | added    | 2026-12-22 (this copy) |
+| `src/utils/logging/redact.rs`                                       | added    | 2026-12-23 (this copy) |
 | `src/utils/metrics/mod.rs`                                          | modified | 2026-12-03             |
 | `src/utils/tests/builders/network.rs`                               | modified | 2026-12-08             |
-| `tests/healthcheck/conftest.py`                                     | added    | 2026-12-22 (this copy) |
-| `tests/healthcheck/test_healthcheck.py`                             | added    | 2026-12-22 (this copy) |
+| `tests/healthcheck/conftest.py`                                     | added    | 2026-12-23 (this copy) |
+| `tests/healthcheck/test_healthcheck.py`                             | added    | 2026-12-23 (this copy) |
 | `tests/integration/blockchain/clients/evm/client.rs`                | modified | 2026-12-08             |
 | `tests/integration/blockchain/transports/http/endpoint_manager.rs`  | modified | 2026-10-20             |
 | `tests/integration/blockwatcher/service.rs`                         | modified | 2026-12-08             |
@@ -119,7 +126,6 @@ marked "this copy", the day this copy was prepared.
 | `.github/codecov.yml`                                               | removed  |                        |
 | `.github/dependabot.yml`                                            | removed  |                        |
 | `.github/pr-title-checker-config.json`                              | removed  |                        |
-| `.github/pull_request_template.md`                                  | removed  |                        |
 | `.github/release-please/.config.json`                               | removed  |                        |
 | `.github/release-please/manifest.json`                              | removed  |                        |
 | `.github/workflows/ci.yaml`                                         | removed  |                        |

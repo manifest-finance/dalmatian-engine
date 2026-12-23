@@ -1,0 +1,52 @@
+# Checks that a pull request is safe and tidy to show in public. It reads the pull request as data and runs none of it:
+# the script comes from the base branch. The token is read-only.
+name: PR check
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tgz" "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tgz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Check
+        env:
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          # Empty for a pull request from a fork or from Dependabot. The general rules still run.
+          PRIVATE_PATTERNS: ${{ secrets.PR_CHECK_PRIVATE_PATTERNS }}
+        run: |
+          if [ ! -f .github/pr-check/check.py ]; then
+            echo "::warning::Nothing was checked: the base branch has no check script. Only the pull request that adds it should say this."
+            exit 0
+          fi
+          git fetch -q origin "refs/pull/$NUMBER/head"
+          python3 -I .github/pr-check/check.py --event "$GITHUB_EVENT_PATH" --base HEAD --head "$HEAD" --require-gitleaks
+      # The base branch's copy, like the script above, so a change to the check is tested here only after it is merged.
+      - name: Test the check itself
+        if: ${{ !cancelled() && hashFiles('.github/pr-check/test.py') != '' }}
+        run: python3 -I .github/pr-check/test.py
