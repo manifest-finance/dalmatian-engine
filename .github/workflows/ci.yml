@@ -1,0 +1,51 @@
+---
+# Checks only: a read-only token, no secrets, and nothing is published or deployed.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: '0'
+      # Debug information is not needed here and would fill the runner's disk.
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the Rust version pinned in rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build
+        run: cargo build --locked
+      - name: Check the example configuration
+        # --check makes no RPC request, and exits 0 even when the configuration is invalid.
+        run: |
+          mkdir "$RUNNER_TEMP/example"
+          cp -R config.generated/example/config "$RUNNER_TEMP/example/"
+          cd "$RUNNER_TEMP/example"
+          "$GITHUB_WORKSPACE/target/debug/openzeppelin-monitor" --check | tee check.log
+          grep -q 'Configuration validation completed successfully!' check.log
+        env:
+          ETH_RPC_URL: https://rpc.invalid
+      - name: Test
+        # Some tests set environment variables, so they run one at a time.
+        run: cargo test --locked
+        env:
+          RUST_TEST_THREADS: '1'

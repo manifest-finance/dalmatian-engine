@@ -1,365 +1,170 @@
-# OpenZeppelin Monitor
+# Dalmatian Engine
 
-> **This is a modified version of [OpenZeppelin Monitor](https://github.com/OpenZeppelin/openzeppelin-monitor), maintained by Manifest Finance.** It is not published or supported by OpenZeppelin. [NOTICE](NOTICE) names the upstream commit it is based on, [MODIFICATIONS.md](MODIFICATIONS.md) lists the changes, and [CHANGELOG.upstream.md](CHANGELOG.upstream.md) is the upstream release history. The license is the GNU AGPL v3, as upstream.
->
-> The badges and links below are upstream's. To build this version's container image with the example configuration: `docker build -f Dockerfile.production -t monitor .`, then `docker run -e ETH_RPC_URL=<your RPC URL> -v monitor-data:/app/data monitor`. The `/app/data` volume holds the block checkpoints: without it the monitor runs, but a new container starts from the latest block and misses the blocks in between. To use your own configuration, add it as `config.generated/<name>/config/` and pass `--build-arg MONITOR_ENV=<name>`.
+The engine behind [Dalmatian](https://usedalmatian.com). It watches blockchains block by block, checks each transaction, function call and event against rules you write, and runs a trigger (Slack, Discord, Telegram, email, a webhook or a script) when one matches. It supports EVM networks, Stellar and Solana, and Midnight in part.
 
-[![codecov](https://codecov.io/gh/OpenZeppelin/openzeppelin-monitor/branch/main/graph/badge.svg?token=VWIY5XZNDB)](https://codecov.io/gh/OpenZeppelin/openzeppelin-monitor)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/OpenZeppelin/openzeppelin-monitor/badge)](https://api.securityscorecards.dev/projects/github.com/OpenZeppelin/openzeppelin-monitor)
-[![CLA Assistant](https://github.com/OpenZeppelin/openzeppelin-monitor/actions/workflows/cla.yml/badge.svg)](https://github.com/OpenZeppelin/openzeppelin-monitor/actions/workflows/cla.yml)
-[![CI](https://github.com/OpenZeppelin/openzeppelin-monitor/actions/workflows/ci.yaml/badge.svg)](https://github.com/OpenZeppelin/openzeppelin-monitor/actions/workflows/ci.yaml)
-[![Release Workflow](https://github.com/OpenZeppelin/openzeppelin-monitor/actions/workflows/release-please.yml/badge.svg)](https://github.com/OpenZeppelin/openzeppelin-monitor/actions/workflows/release-please.yml)
+It is a modified version of [OpenZeppelin Monitor](https://github.com/OpenZeppelin/openzeppelin-monitor) v1.7.0, published and maintained by Villcaso Corporation, the company behind Dalmatian. Most of the code is the work of OpenZeppelin and its contributors. OpenZeppelin does not publish, endorse or support this version.
 
-In the rapidly evolving world of blockchain technology, effective monitoring is crucial for ensuring security and performance. OpenZeppelin Monitor is a blockchain monitoring service that watches for specific on-chain activities and triggers notifications based on configurable conditions. The service offers multi-chain support with configurable monitoring schedules, flexible trigger conditions, and an extensible architecture for adding new chains.
+[![CI](https://github.com/manifest-finance/dalmatian-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/manifest-finance/dalmatian-engine/actions/workflows/ci.yml)
 
-[Install](https://docs.openzeppelin.com/monitor#getting_started) | [User Docs](https://docs.openzeppelin.com/monitor) | [Quickstart](https://docs.openzeppelin.com/monitor/quickstart) | [Crate Docs](https://docs.openzeppelin.com/monitor/rust_docs/doc/openzeppelin_monitor/)
+## Why it is modified
 
-## Features
+Dalmatian changes its rules often and has to know whether each one is running. So this version loads new rules without a restart, and writes a status file that says which rules, networks and monitors are active. It also makes fewer RPC requests, retries blocks it could not process instead of counting them as done, finishes running work before it stops, and keeps RPC credentials out of its logs. [MODIFICATIONS.md](MODIFICATIONS.md) lists every change and every changed file.
 
-- **Real-time Monitoring**: Watch blockchain networks in real-time for specific events and transactions
-- **Smart Filtering**: Use flexible expressions to define exactly what you want to monitor
-- **Multi-notification Support**: Send alerts via Slack, Discord, Email, Telegram, Webhooks, or custom scripts
-- **Configurable Scheduling**: Set custom monitoring schedules using cron expressions
-- **Data Persistence**: Store monitoring data and resume from checkpoints
-- **Missed Block Recovery**: Automatically retry fetching and processing blocks that were missed due to RPC failures
-- **Extensible Architecture**: Easy to add support for new blockchains and notification types
+## Related repositories
 
-## Supported Networks
+| Repository                                                                   | What it is                                    | License               |
+| ---------------------------------------------------------------------------- | --------------------------------------------- | --------------------- |
+| [dalmatian](https://github.com/manifest-finance/dalmatian)                   | Dalmatian's API, a separate program           | PolyForm Shield 1.0.0 |
+| [dalmatian-skills](https://github.com/manifest-finance/dalmatian-skills)     | The `dalmatian` command and the agent skills  | PolyForm Shield 1.0.0 |
+| [openzeppelin-monitor](https://github.com/OpenZeppelin/openzeppelin-monitor) | The original software this engine is based on | AGPL-3.0              |
 
-- **EVM-Compatible Networks**
-- **Stellar**
-- **Solana**
-* **Midnight (Partially Supported)**
+In the hosted service, users write monitors in a `dalmatian.yaml` file. The API compiles them into the version directories and the `CURRENT` file that this engine reads (see [Rule reload](#rule-reload)).
 
-## Notification Channels
+You do not need this repository to use the hosted service. Start at [usedalmatian.com](https://usedalmatian.com) instead.
 
-- **Slack** - Send formatted messages to Slack channels
-- **Discord** - Post alerts to Discord channels via webhooks
-- **Email** - Send email notifications with SMTP support
-- **Telegram** - Send messages to Telegram chats via bot API
-- **Webhooks** - Send HTTP requests to custom endpoints
-- **Custom Scripts** - Execute Python, JavaScript, or Bash scripts
+## Build and run
 
-## For Users
+The example configuration in [`config.generated/example/config/`](config.generated/example/config/) watches Ethereum mainnet for USDC transfers above 10 million USDC. It has no trigger, so it sends nothing. You need an Ethereum mainnet RPC URL.
 
-### Installation
-
-- View the [Installation](https://docs.openzeppelin.com/monitor#getting_started) documentation for detailed information. For a quicker introduction, check out the [Quickstart](https://docs.openzeppelin.com/monitor/quickstart) guide.
-
-- **Prerequisites:** Copy example configuration files to `./config` directory and modify according to your needs. See [examples](https://docs.openzeppelin.com/monitor/quickstart#examples) for more information.
-
-### Running the Monitor
-
-View the [Running the Monitor](https://docs.openzeppelin.com/monitor#running_the_monitor) documentation for more information.
-
-## For Developers
-
-### Technical Overview
-
-The following diagram illustrates the architecture of the monitoring service, highlighting key components and their interactions.
-
-```mermaid
-graph TD
-subgraph Entry Point
-MAIN[main.rs]
-end
-
-    subgraph Bootstrap
-        BOOTSTRAP[Bootstrap::initialize_service]
-    end
-
-    subgraph Block Processing
-        BT[BlockTracker]
-        BS[BlockStorage]
-        BWS[BlockWatcherService]
-        BH[create_block_handler]
-        BR[BlockRecovery]
-    end
-
-    subgraph Core Services
-        MS[MonitorService]
-        NS[NetworkService]
-        TS[TriggerService]
-        FS[FilterService]
-        TES[TriggerExecutionService]
-        NOTS[NotificationService]
-    end
-
-    subgraph Client Layer
-        CP[ClientPool]
-        EVMC[EVMClient]
-        SC[StellarClient]
-        SOC[SolanaClient]
-        MC[MidnightClient]
-    end
-
-    %% Initialization Flow
-    MAIN --> BOOTSTRAP
-    BOOTSTRAP --> CP
-    BOOTSTRAP --> NS
-    BOOTSTRAP --> MS
-    BOOTSTRAP --> TS
-    BOOTSTRAP --> FS
-    BOOTSTRAP --> TES
-    BOOTSTRAP --> NOTS
-
-    %% Block Processing Setup
-    BOOTSTRAP --> BT
-    BOOTSTRAP --> BS
-    BOOTSTRAP --> BWS
-    BOOTSTRAP --> BH
-
-    %% Client Dependencies
-    CP --> EVMC
-    CP --> SC
-    CP --> SOC
-    CP --> MC
-    BWS --> CP
-
-    %% Service Dependencies
-    BWS --> BS
-    BWS --> BT
-    MS --> NS
-    MS --> TS
-    FS --> TES
-    TES --> NOTS
-
-    %% Block Handler Connection
-    BH --> FS
-    BWS --> BH
-
-    %% Recovery Connection
-    BWS --> BR
-    BR --> BS
-    BR --> CP
-
-    style MAIN fill:#e1f5fe,stroke:#01579b,color:#333333
-    style BOOTSTRAP fill:#fff3e0,stroke:#ef6c00,color:#333333
-    classDef blockProcessing fill:#e8f5e9,stroke:#2e7d32,color:#333333
-    classDef coreServices fill:#f3e5f5,stroke:#7b1fa2,color:#333333
-    classDef clients fill:#fce4ec,stroke:#c2185b,color:#333333
-
-    class BT,BS,BWS,BH,BR blockProcessing
-    class MS,NS,TS,FS,TES,NOTS coreServices
-    class CP,EVMC,SC,SOC,MC clients
-```
-
-### Project Structure
+### With Docker Compose
 
 ```sh
-openzeppelin-monitor/
-├── src/                # Source code
-│   ├── bootstrap/      # Bootstrap functions for the application
-│   ├── models/         # Data structures and types
-│   ├── repositories/   # Configuration storage
-│   ├── services/       # Core business logic
-│   ├── utils/          # Helper functions
-│
-├── config/             # Configuration files
-├── tests/              # Integration and property-based tests
-├── data/               # Runtime data storage
-├── docs/               # Documentation
-├── scripts/            # Utility scripts
-├── cmd/                # Metrics and monitoring
-├── examples/           # Example configuration files
-└── ... other root files (Cargo.toml, README.md, etc.)
+git clone https://github.com/manifest-finance/dalmatian-engine
+cd dalmatian-engine
+cp .env.example .env     # then set ETH_RPC_URL in .env
+docker compose up
 ```
 
-### Development Environment Setup
+The first run builds the image from this source, which takes a while. Block checkpoints are kept in `./data`.
 
-#### System Dependencies (Linux)
+To use your own configuration, put it in a directory with `monitors/`, `networks/` and `triggers/` inside, and set `MONITOR_CONFIG_DIR` in `.env` to that directory, for example `MONITOR_CONFIG_DIR=./config`. There are more samples in [`examples/config/`](examples/config/).
 
-To get started on Ubuntu 22.04+ or Debian-based systems (both x86 and ARM64 architectures):
+### With Cargo
 
-**Note:** Python 3.9+ is required for pre-commit hooks compatibility.
+You need [rustup](https://rustup.rs), which installs the Rust version pinned in [`rust-toolchain.toml`](rust-toolchain.toml). Newer Rust versions may fail to compile a dependency. On Debian or Ubuntu, [`scripts/linux/sys_pkgs_core.sh`](scripts/linux/sys_pkgs_core.sh) installs the system packages.
 
-```bash
-# Install required packages directly
-sudo apt update
-sudo apt install -y \
-    build-essential \
-    curl \
-    git \
-    pkg-config \
-    libssl-dev \
-    libffi-dev \
-    libyaml-dev \
-    python3 \
-    python3-venv \
-    python3-pip
-```
-
-or run the linux system package script (automatically ensures Python 3.9+ compatibility):
-
-```bash
-chmod +x ./scripts/linux/sys_pkgs_core.sh
-chmod +x ./scripts/linux/sys_pkgs_dev.sh
-# Installs required packages and ensures compatible Python version
-./scripts/linux/sys_pkgs_core.sh   # For runtime dependencies only
-./scripts/linux/sys_pkgs_dev.sh    # For Python/dev dependencies (calls core script)
-```
-
-#### Prerequisites
-
-- **Rust 2024 edition**, version `1.90` or later.
-- **Git** for version control
-- **Python/pip** for pre-commit hooks
-
-#### Initial Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/openzeppelin/openzeppelin-monitor
-cd openzeppelin-monitor
-
-# Build the project
-cargo build
-
-# Set up environment variables
-cp .env.example .env
-```
-
-#### Install Pre-commit Hooks
-
-**Required for code quality checks** including `rustfmt`, `clippy`, and commit message validation.
-
-```bash
-# Install pre-commit (use pipx for global installation if preferred)
-pip install pre-commit
-
-# Install and configure hooks for commit-msg, pre-commit, and pre-push
-pre-commit install --install-hooks -t commit-msg -t pre-commit -t pre-push
-```
-
-> :warning: If you encounter issues with pip, consider using [pipx](https://pipx.pypa.io/stable/installation/) for a global installation.
-
-#### Install Rust Toolchain Components
-
-```bash
-rustup component add rustfmt
-```
-
-### Running Tests
-
-To run tests, use the following commands:
-
-```bash
-RUST_TEST_THREADS=1 cargo test
-RUST_TEST_THREADS=1 cargo test properties
-RUST_TEST_THREADS=1 cargo test integration
-```
-
-### Generate Test Coverage Report
-
-_Interactive HTML Report_
+The engine reads `./config` and `./.env` from the directory it runs in.
 
 ```sh
-RUST_TEST_THREADS=1 cargo +stable llvm-cov --html --open
+cp -R config.generated/example/config/. config/
+cp .env.example .env              # then set ETH_RPC_URL in .env
+cargo build --locked
+./target/debug/openzeppelin-monitor --check   # checks the configuration and exits
+./target/debug/openzeppelin-monitor
 ```
 
-_CLI Report_
+`--check` logs `Configuration validation completed successfully!` when the configuration is valid. Read the log rather than the exit status, which is 0 either way.
+
+The binary keeps upstream's name, and `--help` lists its options. To run the tests:
 
 ```sh
-RUST_TEST_THREADS=1 cargo +stable llvm-cov
+RUST_TEST_THREADS=1 cargo test --locked
 ```
 
-## Important Considerations
+### Production image
 
-### Performance Considerations
+`Dockerfile.production` copies the configuration into the image:
 
-- Monitor performance depends on network congestion and RPC endpoint reliability.
-- The `max_past_blocks` configuration is critical:
-  - Calculate as: `(cron_interval_ms/block_time_ms) + confirmation_blocks + 1` (defaults to this calculation if not specified).
-  - Example for 1-minute Ethereum cron: `(60000/12000) + 12 + 1 = 18 blocks`.
-  - Too low numeric settings skip older unprocessed blocks after downtime. With `recovery_config` enabled, the skipped blocks up to `max_block_age` go to the recovery job. Use `"unlimited"` to avoid this clamp; catch-up still runs in bounded batches.
-- Trigger conditions are executed sequentially based on their position in the trigger conditions array. Proper execution also depends on the number of available file descriptors on your system. Ideally, you should increase the open file descriptor limit to at least 2,048 or higher for optimal performance.
-  - Security Risk: Only run scripts that you trust and fully understand. Malicious scripts can harm your system or expose sensitive data. Always review script contents and verify their source before execution.
-  - HTTP requests to RPC endpoints may consume file descriptors for each connection. The number of concurrent connections can increase significantly when processing blocks with many transactions, as each transaction may require multiple RPC calls.
+```sh
+docker build -f Dockerfile.production -t dalmatian-engine .
+docker run -e ETH_RPC_URL=<your RPC URL> -v engine-data:/app/data dalmatian-engine
+```
 
-### Missed Block Recovery
+The `/app/data` volume holds the block checkpoints. Without it, a new container starts from the latest block and misses the blocks in between. To build in your own configuration, add it as `config.generated/<name>/config/` and pass `--build-arg MONITOR_ENV=<name>`.
 
-When RPC failures or network issues cause blocks to be missed during normal monitoring cycles, the missed block recovery feature can automatically retry fetching and processing them. This runs as a separate background job to avoid impacting the main monitoring loop.
+## Differences in use
 
-To enable recovery, add a `recovery_config` to your network configuration:
+Monitor, network and trigger files work as they do upstream, so upstream's [user documentation](https://docs.openzeppelin.com/monitor) applies. Both features below are off until you set their variable.
+
+### Rule reload
+
+| Variable                       | Default | Meaning                                                       |
+| ------------------------------ | ------- | ------------------------------------------------------------- |
+| `MONITOR_RELOAD_DIR`           | not set | The directory to load rules from. Setting it turns reload on. |
+| `MONITOR_RELOAD_INTERVAL_SECS` | `5`     | How often to check for a new version, in seconds.             |
+
+The directory holds one subdirectory per rule version, and a file named `CURRENT` that contains the name of the version to run:
+
+```text
+$MONITOR_RELOAD_DIR/
+├── CURRENT          # contains: v2
+├── v1/
+│   ├── monitors/
+│   └── triggers/
+└── v2/
+    ├── monitors/
+    └── triggers/
+```
+
+To publish a version:
+
+1. Write the whole version directory. Its name cannot start with a dot or contain a slash.
+2. Replace `CURRENT` in one step: write a temporary file next to it, then rename it over `CURRENT`.
+3. Do not change a version directory after `CURRENT` has named it. Publish a new version instead.
+
+The engine starts on the rules in its configuration directory, then switches to the version `CURRENT` names. A block in progress finishes on the rules it started with. A version that fails validation is logged and retried, at most a minute apart, while the engine keeps running on the previous rules.
+
+Networks are not part of a version. The engine watches the networks its startup monitors use, or every configured network if it starts with no active monitor. A version that needs any other network is rejected until you restart the engine with it. The same applies to Solana addresses that the startup monitors do not list. The notes at the top of [`src/bootstrap/reload.rs`](src/bootstrap/reload.rs) have the details.
+
+### Status file
+
+| Variable                       | Default | Meaning                                                           |
+| ------------------------------ | ------- | ----------------------------------------------------------------- |
+| `MONITOR_STATUS_FILE`          | not set | The JSON file to write. Its directory must exist and be writable. |
+| `MONITOR_STATUS_INTERVAL_SECS` | `30`    | How often to write it, in seconds.                                |
+
+The engine also writes the file right after a rule version loads or fails. Each write replaces the whole file, so a reader never sees half of one.
 
 ```json
 {
-  "recovery_config": {
-    "enabled": true,
-    "cron_schedule": "0 */5 * * * *",
-    "max_blocks_per_run": 10,
-    "max_block_age": 1000,
-    "max_retries": 3,
-    "retry_delay_ms": 1000
-  }
+  "schema": 1,
+  "written_at": "2026-12-03T18:42:53Z",
+  "started_at": "2026-12-03T18:00:10Z",
+  "engine_version": "1.7.0+manifest.0.11.0",
+  "rules": {
+    "active": { "version": "v2", "activated_at": "2026-12-03T18:30:05Z" },
+    "failing": null
+  },
+  "networks": {
+    "ethereum_mainnet": {
+      "state": "watching",
+      "last_block": 21000000,
+      "last_block_at": "2026-12-03T18:42:41Z"
+    }
+  },
+  "monitors": [
+    {
+      "name": "Large USDC Transfer",
+      "networks": ["ethereum_mainnet"],
+      "state": "active",
+      "last_match_at": null
+    }
+  ]
 }
 ```
 
-Configuration options:
-- `enabled` - Whether the recovery job is active
-- `cron_schedule` - When to run recovery (separate from main monitor schedule)
-- `max_blocks_per_run` - Maximum blocks to attempt per recovery cycle (limits RPC load)
-- `max_block_age` - Blocks older than this (in blocks from current) are pruned and not recovered
-- `max_retries` - Maximum retry attempts before marking a block as failed
-- `retry_delay_ms` - Delay between retry attempts
+- `rules.active.version` is `boot` until a version from the reload directory loads. `rules.failing` describes a version that did not load, with its error and next retry time.
+- A network or monitor that is not running has the state `not_running` and a `reason`.
+- To detect a stopped engine, compare `written_at` with your own clock.
 
-See the example network configurations in `examples/config/networks/` for recommended settings per chain.
+### Logs
 
-### Notification Considerations
+`LOG_FORMAT=json` writes one JSON object per line instead of text.
 
-- Email notification port defaults to 465 if not specified.
-- Template variables are context-dependent:
-  - Event-triggered notifications only populate event variables.
-  - Function-triggered notifications only populate function variables.
-  - Mixing contexts results in empty values.
+## Upstream's documentation
 
-## Contributing
+The [`docs/`](docs/) directory is OpenZeppelin's documentation, not ours. Its versioned directories stop at 1.3.x, its contribution pages describe upstream's process, and it does not cover the differences above. [CHANGELOG.upstream.md](CHANGELOG.upstream.md) is upstream's release history. `setup_and_run.sh` is upstream's setup script, and it uses upstream's sample configurations.
 
-We welcome contributions from the community! Before contributing, please note these requirements:
+## Which version the hosted service runs
 
-### Key Requirements
-
-- **Contributor License Agreement (CLA)**: All contributors must sign the CLA before contributing
-- **Signed Commits**: All commits must be GPG-signed for security
-- **Pre-commit hooks**: Required for code quality checks including `rustfmt`, `clippy`, and commit message validation
-
-### Getting Started
-
-1. Fork the repository
-2. Clone your fork and set up development environment
-3. Install pre-commit hooks
-4. Create your feature branch
-5. Make your changes with proper testing
-6. Submit a Pull Request
-
-If you are looking for a good place to start, find a good first issue [here](https://github.com/openzeppelin/openzeppelin-monitor/issues?q=is%3Aissue%20is%3Aopen%20label%3Agood-first-issue).
-
-You can open an issue for a [bug report](https://github.com/openzeppelin/openzeppelin-monitor/issues/new?assignees=&labels=T-bug%2CS-needs-triage&projects=&template=bug.yml), [feature request](https://github.com/openzeppelin/openzeppelin-monitor/issues/new?assignees=&labels=T-feature%2CS-needs-triage&projects=&template=feature.yml), or [documentation request](https://github.com/openzeppelin/openzeppelin-monitor/issues/new?assignees=&labels=T-documentation%2CS-needs-triage&projects=&template=docs.yml).
-
-For complete details including GitHub workflow, labeling guidelines, and advanced topics, see our [Contributing](CONTRIBUTING.md) guide. For the full contribution workflow and standards, see also the [Contribution guidelines](https://docs.openzeppelin.com/monitor/contribution) on the docs site.
-
-Please read our [Code of Conduct](CODE_OF_CONDUCT.md) and check the [Security Policy](SECURITY.md) for reporting vulnerabilities.
+The hosted Dalmatian service runs the engine code of version 0.11.0, the version in this repository. The hosted binary reports a different version number; otherwise the two behave the same. Releases are not tagged yet. When they are, the tag will identify the version the service runs.
 
 ## License
 
-This project is licensed under the GNU Affero General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
+The [GNU Affero General Public License, version 3](LICENSE), the same as upstream. If you modify the engine and let others use it over a network, you must offer those users the source of your version (section 13). [NOTICE](NOTICE) has the copyright and attribution notices.
 
-## Security
+The Dalmatian API is a separate program under its own license.
 
-For security concerns, please refer to our [Security Policy](SECURITY.md).
+## Questions, bugs and security
 
-## Get Help
-
-If you have any questions, first see if the answer to your question can be found in the [User Documentation](https://docs.openzeppelin.com/monitor).
-
-### Community Support
-
-- **GitHub Issues**: Open a [bug report](https://github.com/openzeppelin/openzeppelin-monitor/issues/new?assignees=&labels=T-bug%2CS-needs-triage&projects=&template=bug.yml) or [feature request](https://github.com/openzeppelin/openzeppelin-monitor/issues/new?assignees=&labels=T-feature%2CS-needs-triage&projects=&template=feature.yml)
-- **Good First Issues**: [Find beginner-friendly issues](https://github.com/openzeppelin/openzeppelin-monitor/issues?q=is%3Aissue+is%3Aopen+label%3Agood-first-issue)
-- **GitHub Discussions**: For questions and community interaction
-
-We encourage you to reach out with any questions or feedback.
-
-## Maintainers
-
-See the upstream [CODEOWNERS](https://github.com/OpenZeppelin/openzeppelin-monitor/blob/main/CODEOWNERS) file for the list of OpenZeppelin Monitor's maintainers.
+[Open an issue](https://github.com/manifest-finance/dalmatian-engine/issues) for a question or a bug. We do not accept outside pull requests yet; see [CONTRIBUTING.md](CONTRIBUTING.md). Report a vulnerability as [SECURITY.md](SECURITY.md) describes, never in an issue.
