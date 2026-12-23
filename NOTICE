@@ -13,12 +13,12 @@ software and is not published, endorsed or supported by OpenZeppelin.
   Modified by:    Villcaso Corporation, for Dalmatian
                   (https://usedalmatian.com)
                   Modifications Copyright (C) 2026 Villcaso Corporation
-  Modified:       2026-06-11 to 2026-12-08; this copy was prepared
+  Modified:       2026-06-11 to 2026-12-22; this copy was prepared
                   on 2026-12-22
-  This version:   0.11.0, commit
-                  e494ccf2aa929958052658e343c953d255558528
+  This version:   0.11.4, commit
+                  1923604b3d461798b2bad35a867f225e9922011a
                   in Dalmatian's private deployment repository
-  Reported as:    1.7.0+manifest.0.11.0 (upstream version, then ours)
+  Reported as:    1.7.0+manifest.0.11.4 (upstream version, then ours)
 
 MODIFICATIONS.md describes the changes and lists every modified and added file
 with the date of its last change.

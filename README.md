@@ -120,7 +120,7 @@ The engine also writes the file right after a rule version loads or fails. Each 
   "schema": 1,
   "written_at": "2026-12-03T18:42:53Z",
   "started_at": "2026-12-03T18:00:10Z",
-  "engine_version": "1.7.0+manifest.0.11.0",
+  "engine_version": "1.7.0+manifest.0.11.4",
   "rules": {
     "active": { "version": "v2", "activated_at": "2026-12-03T18:30:05Z" },
     "failing": null
@@ -157,7 +157,7 @@ The [`docs/`](docs/) directory is OpenZeppelin's documentation, not ours. Its ve
 
 ## Which version the hosted service runs
 
-The hosted Dalmatian service runs the engine code of version 0.11.0, the version in this repository. The hosted binary reports a different version number; otherwise the two behave the same. Releases are not tagged yet. When they are, the tag will identify the version the service runs.
+The hosted Dalmatian service runs the engine code of version 0.11.4, the version in this repository. The hosted binary reports a different version number; otherwise the two behave the same. Releases are not tagged yet. When they are, the tag will identify the version the service runs.
 
 ## License
 

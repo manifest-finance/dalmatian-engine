@@ -2,12 +2,12 @@
 
 This is a modified version of [OpenZeppelin Monitor](https://github.com/OpenZeppelin/openzeppelin-monitor),
 based on v1.7.0 (commit `4565bb18198d76d651870bc701369b5f53198411`). Villcaso Corporation modified it for
-[Dalmatian](https://usedalmatian.com) from 2026-06-11 to 2026-12-08 and prepared this copy on
+[Dalmatian](https://usedalmatian.com) from 2026-06-11 to 2026-12-22 and prepared this copy on
 2026-12-22. This file and
 [NOTICE](NOTICE) are the notices of modification that section 5(a) of the GNU AGPL, version 3, requires.
-The modified engine is version 0.11.0, commit `e494ccf2aa929958052658e343c953d255558528` in Dalmatian's
+The modified engine is version 0.11.4, commit `1923604b3d461798b2bad35a867f225e9922011a` in Dalmatian's
 private deployment repository. The binary reports itself as
-`1.7.0+manifest.0.11.0`: the upstream version it is based on, then the version of the modifications.
+`1.7.0+manifest.0.11.4`: the upstream version it is based on, then the version of the modifications.
 
 ## What changed in the engine
 
@@ -79,6 +79,7 @@ marked "this copy", the day this copy was prepared.
 | `docker-compose.yaml`                                               | modified | 2026-12-22 (this copy) |
 | `docs/index.mdx`                                                    | modified | 2026-12-08             |
 | `docs/rpc.mdx`                                                      | modified | 2026-10-20             |
+| `fuzz/Cargo.lock`                                                   | modified | 2026-12-22             |
 | `osv-scanner.toml`                                                  | modified | 2026-12-22 (this copy) |
 | `scripts/healthcheck.py`                                            | added    | 2026-12-22 (this copy) |
 | `src/bootstrap/mod.rs`                                              | modified | 2026-12-22 (this copy) |
